@@ -124,7 +124,7 @@ const AccessRestrictedView: React.FC<{
             <CheckCircle2 className="w-6 h-6 text-[#15803d] mx-auto mb-2" />
             <p className="text-sm font-bold text-[#15803d]">Access Request Submitted!</p>
             <p className="text-xs text-sub mt-1 leading-relaxed">
-              Your request has been queued for administrator approval. Once Virupaksh or the internal team approves your access, you will be logged into the dashboard automatically.
+              Your request has been queued for administrator approval. Once the admin or the internal team approves your access, you will be logged into the dashboard automatically.
             </p>
             <div className="flex items-center justify-center gap-2 mt-3.5">
               <button

@@ -462,7 +462,7 @@ export const notifyAccessRequest = onCall(
     const region = (process.env.ZEPTOMAIL_REGION as "in" | "com" | "eu") || "in";
 
     const adminRecipients = [
-      { email: "user5@example.com", name: "Virupaksh" },
+      { email: "user5@example.com", name: "Admin User" },
       { email: "user9@example.com", name: "Example Agency Management" },
     ];
 

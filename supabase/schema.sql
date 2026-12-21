@@ -121,7 +121,7 @@ create index if not exists idx_team_members_status on public.team_members (statu
 -- Seed Initial 3 Core Members
 insert into public.team_members (name, email, role, status)
 values
-  ('Virupaksh', 'user5@example.com', 'Admin', 'active'),
+  ('Admin User', 'user5@example.com', 'Admin', 'active'),
   ('Management Team', 'user9@example.com', 'Management', 'active'),
   ('Accounts Team', 'user10@example.com', 'Account Manager', 'active')
 on conflict (email) do update set status = 'active';

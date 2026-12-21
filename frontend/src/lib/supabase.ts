@@ -523,7 +523,7 @@ export function isEmailAuthorized(
   if (!email) return { authorized: false };
   const normalized = email.trim().toLowerCase();
 
-  // 1. Check initial configured emails (Virupaksh, Management, Accounts)
+  // 1. Check initial configured emails (Admin, Management, Accounts)
   const initial = getInitialAllowedEmails();
   if (initial.length > 0 && initial.includes(normalized)) {
     const existing = members.find((m) => m.email.toLowerCase() === normalized);
@@ -533,13 +533,13 @@ export function isEmailAuthorized(
         id: `initial-${normalized}`,
         name: normalized.split("@")[0],
         email: normalized,
-        role: normalized.includes("dhiraj")
+        role: normalized.includes("admin-one")
           ? "Admin"
-          : normalized.includes("virupaksh")
+          : normalized.includes("automation-one")
           ? "Automation Team"
           : normalized.includes("info") || normalized.includes("management")
           ? "Management"
-          : normalized.includes("tarassal") || normalized.includes("joyita")
+          : normalized.includes("ppc-one") || normalized.includes("ppc-two")
           ? "PPC"
           : "Account Manager",
         status: "active",
@@ -666,13 +666,13 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
         id: `initial-${email}`,
         name: email.split("@")[0],
         email,
-        role: email.includes("dhiraj")
+        role: email.includes("admin-one")
           ? "Admin"
-          : email.includes("virupaksh")
+          : email.includes("automation-one")
           ? "Automation Team"
           : email.includes("info")
           ? "Management"
-          : email.includes("tarassal") || email.includes("joyita")
+          : email.includes("ppc-one") || email.includes("ppc-two")
           ? "PPC"
           : "Account Manager",
         status: "active",

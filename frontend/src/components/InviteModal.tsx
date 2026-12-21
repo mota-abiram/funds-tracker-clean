@@ -154,7 +154,7 @@ export const InviteModal: React.FC<InviteModalProps> = ({
             <input
               type="text"
               required
-              placeholder="e.g. Rohit Mehta"
+              placeholder="e.g. Jane Doe"
               value={name}
               onChange={(e) => setName(e.target.value.replace(/[^a-zA-Z\s\-'.]/g, ""))}
               maxLength={50}
