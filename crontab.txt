@@ -1,0 +1,41 @@
+# =============================================================================
+# Example Agency FUNDS TRACKER: VPS CRONTAB CONFIGURATION
+# =============================================================================
+# How to install on your VPS:
+#   1. Open terminal on your VPS
+#   2. Run: crontab -e
+#   3. Paste the lines below (replace /var/www/FundsTracker with your actual folder path)
+#   4. Save and exit (in nano: Ctrl+O, Enter, Ctrl+X)
+# =============================================================================
+
+# Define shell and environment
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+
+# =============================================================================
+# OPTION A: IF YOUR VPS IS CONFIGURED IN IST (Asia/Kolkata)
+# To check VPS timezone, run: timedatectl
+# To set to IST, run: sudo timedatectl set-timezone Asia/Kolkata
+# =============================================================================
+
+# 1. Sync Ad Spend from Google Ads & Meta Ads every 3 hours (12 AM, 3 AM, 6 AM, 9 AM, 12 PM, 3 PM, 6 PM, 9 PM)
+0 */3 * * * /var/www/FundsTracker/scripts/run-cron.sh sync
+
+# 2. Send Daily Morning Executive Digest Email at 9:00 AM IST (Auto-syncs live Google & Meta spend immediately before dispatch)
+0 9 * * * /var/www/FundsTracker/scripts/run-cron.sh daily
+
+# 3. Send Monthly Performance Reports & PDFs at 8:00 PM IST (Auto-syncs live spend before dispatch on 30th / Feb 28th)
+0 20 28,30 * * /var/www/FundsTracker/scripts/run-cron.sh monthly
+
+
+# =============================================================================
+# OPTION B: IF YOUR VPS RUNS ON UTC TIME (Default on AWS / DigitalOcean / Linode)
+# =============================================================================
+# 1. Sync Ad Spend every 3 hours (UTC)
+# 0 */3 * * * /var/www/FundsTracker/scripts/run-cron.sh sync
+
+# 2. Daily Digest at 03:30 UTC (= 9:00 AM IST)
+# 30 3 * * * /var/www/FundsTracker/scripts/run-cron.sh daily
+
+# 3. Monthly Reports at 14:30 UTC (= 8:00 PM IST) on 28th & 30th
+# 30 14 28,30 * * /var/www/FundsTracker/scripts/run-cron.sh monthly

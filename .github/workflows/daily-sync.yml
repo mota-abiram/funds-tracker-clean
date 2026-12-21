@@ -1,0 +1,38 @@
+name: Example Agency Budget Sync
+
+on:
+  schedule:
+    # Runs every 3 hours (UTC 03:30, 06:30, 09:30, 12:30, 15:30 -> 09:00, 12:00, 15:00, 18:00, 21:00 IST)
+    - cron: '30 3,6,9,12,15 * * *'
+  workflow_dispatch: # Allows manual trigger from GitHub Actions tab
+
+jobs:
+  sync-budgets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: |
+          cd functions && npm install --omit=dev
+
+      - name: Execute Master Supabase Sync (Meta & Google Ads)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_DEVELOPER_TOKEN: ${{ secrets.GOOGLE_DEVELOPER_TOKEN }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_MCC_ID: ${{ secrets.GOOGLE_MCC_ID }}
+        run: |
+          node scripts/sync-all-supabase.mjs

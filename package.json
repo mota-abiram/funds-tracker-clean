@@ -1,0 +1,30 @@
+{
+  "name": "spendflow",
+  "version": "1.0.0",
+  "description": "SpendFlow - Example Agency Advertising Budget & Funds Tracker",
+  "main": "scripts/api-server.mjs",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/api-server.mjs",
+    "api": "node scripts/api-server.mjs",
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "sync": "node scripts/sync-all-supabase.mjs",
+    "sync:meta": "node scripts/sync-meta-supabase.mjs",
+    "sync:google": "node scripts/sync-google-supabase.mjs",
+    "report:daily": "node scripts/send-scheduled-reports.mjs daily",
+    "report:monthly": "node scripts/send-scheduled-reports.mjs monthly"
+  },
+  "dependencies": {
+    "google-ads-api": "^24.1.0"
+  },
+  "keywords": [
+    "spendflow",
+    "funds-tracker",
+    "supabase",
+    "google-ads",
+    "meta-ads"
+  ],
+  "author": "Example Agency",
+  "license": "ISC"
+}

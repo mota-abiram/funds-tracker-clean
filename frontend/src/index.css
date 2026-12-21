@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #ffc61a;
+  --secondary: #000000;
+  --bg: #ffffff;
+  --bg-off: #f5f5f5;
+  --border: #000000;
+  --border-light: #e5e5e5;
+  --text-primary: #000000;
+  --text-secondary: #666666;
+  --text-muted: #999999;
+  --danger: #ff0000;
+  --danger-hover: #cc0000;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --font: 'League Spartan', sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  body {
+    @apply antialiased text-ink bg-white font-sans tracking-2;
+  }
+
+  /* The design system builds all depth from solid borders, never shadows. */
+  * {
+    box-shadow: none;
+  }
+}
+
+@layer components {
+  /* Yellow CTA. Inverts to black-on-yellow on hover. */
+  .btn-primary {
+    @apply inline-flex items-center justify-center bg-brand text-ink text-sm font-semibold
+           tracking-6 uppercase rounded-md px-5 py-2.5 border-none
+           transition-colors hover:bg-ink hover:text-brand
+           disabled:bg-brand/50 disabled:text-ink/50 disabled:cursor-not-allowed disabled:hover:bg-brand/50 disabled:hover:text-ink/50;
+  }
+
+  /* Outline button. Inverts to white-on-black on hover. */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center bg-white text-ink text-sm font-medium
+           tracking-6 uppercase rounded-md px-5 py-2.5 border-1.5 border-ink
+           transition-colors hover:bg-ink hover:text-white
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* Meta-platform CTA. Same geometry as the brand CTA, Meta's blue. */
+  .btn-meta {
+    @apply inline-flex items-center justify-center bg-meta text-white text-sm font-semibold
+           tracking-6 uppercase rounded-md px-5 py-2.5 border-none
+           transition-colors hover:bg-meta-hover
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center bg-danger text-white text-sm font-semibold
+           tracking-6 uppercase rounded-md px-5 py-2.5 border-none
+           transition-colors hover:bg-danger-hover
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* Mask text with dots without triggering browser password managers */
+  .text-security-disc {
+    -webkit-text-security: disc;
+  }
+
+  /* Card / container: white on a 1.5px black border, no shadow. */
+  .card {
+    @apply bg-white border-1.5 border-ink rounded-lg;
+  }
+
+  .input-field {
+    @apply w-full bg-white text-ink text-sm font-normal tracking-3
+           border-1.5 border-ink rounded-md px-3.5 py-2.5 outline-none
+           placeholder:text-muted placeholder:font-normal
+           focus:border-brand focus:ring-4 focus:ring-brand-soft transition-colors;
+  }
+
+  .form-label {
+    @apply block text-[13px] font-medium tracking-8 uppercase text-ink mb-1.5;
+  }
+
+  /* Uppercase pill used for stages, platforms and statuses. */
+  .badge {
+    @apply inline-flex items-center rounded text-xs font-semibold tracking-8 uppercase px-2 py-[3px];
+  }
+
+  /* Skeleton loader shimmer animation */
+  @keyframes skeleton-shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      #ececec 0%,
+      #f8f8f8 50%,
+      #ececec 100%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.8s ease-in-out infinite;
+  }
+
+  /* Smooth touch scroll with hidden scrollbar */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+}

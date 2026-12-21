@@ -1,0 +1,60 @@
+# Dependencies
+node_modules/
+*/node_modules/
+.pnp
+.pnp.js
+
+# Production build outputs
+dist/
+*/dist/
+build/
+*/build/
+
+# Environment files & API credentials
+.env
+.env.*
+!.env.example
+*.env
+*.env.local
+functions/.env
+functions/.env.*
+!functions/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+client_secret*.json
+*.pem
+*.key
+
+# Local backups & migration dumps
+backups/
+*.bak
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.sw?
+
+# Firebase local cache
+.firebase/
+
+# Graphify Knowledge Graph (Local Only)
+graphify-out/
+graphify-output/
+
+# AI Ops (Standalone Repository)
+ai-ops/
+ai-ops-zuwa/
+
+# Archives
+*.zip
+
+
