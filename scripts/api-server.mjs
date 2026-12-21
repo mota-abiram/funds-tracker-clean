@@ -32,8 +32,6 @@ for (const envFile of [".env", "functions/.env", "frontend/.env"]) {
 const PORT = parseInt(process.env.API_PORT || process.env.PORT || "4000", 10);
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://your-project-ref.supabase.co";
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
-const FALLBACK_SPA_KEY = "YOUR_FUNDS_TRACKER_API_KEY";
-const API_KEY = process.env.FUNDS_TRACKER_API_KEY || FALLBACK_SPA_KEY;
 
 function sendJson(res, statusCode, data) {
   const payload = JSON.stringify(data);
@@ -73,18 +71,39 @@ function parseJsonBody(req) {
   });
 }
 
-function verifyAuth(req, urlObj, { strict = false } = {}) {
-  if (!API_KEY) return true;
+// Fails closed: with no FUNDS_TRACKER_API_KEY set, nothing is authorized.
+function verifyAuth(req, urlObj) {
+  const apiKey = process.env.FUNDS_TRACKER_API_KEY;
+  if (!apiKey) return false;
   const headerKey = req.headers["x-api-key"];
   const authHeader = req.headers["authorization"] || "";
   const bearerKey = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : null;
   const queryKey = urlObj.searchParams.get("api_key");
 
   const providedKey = headerKey || bearerKey || queryKey;
-  if (strict) {
-    return Boolean(process.env.FUNDS_TRACKER_API_KEY) && providedKey === process.env.FUNDS_TRACKER_API_KEY;
+  return Boolean(providedKey) && providedKey === apiKey;
+}
+
+// Resolves the signed-in Supabase user from the bearer token and returns their
+// active team_members row, or null when the token is missing or invalid.
+async function getCallerMember(req) {
+  const authHeader = req.headers["authorization"] || "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  if (!token) return null;
+  try {
+    const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+    });
+    if (!userRes.ok) return null;
+    const email = String((await userRes.json()).email || "").trim().toLowerCase();
+    if (!email) return null;
+    const rows = await (await fetchSupabase(
+      `/team_members?email=eq.${encodeURIComponent(email)}&status=eq.active&select=email,role`
+    )).json();
+    return Array.isArray(rows) && rows[0] ? rows[0] : null;
+  } catch {
+    return null;
   }
-  return providedKey === API_KEY || providedKey === FALLBACK_SPA_KEY;
 }
 
 async function fetchSupabase(endpoint, options = {}) {
@@ -383,6 +402,10 @@ const server = http.createServer(async (req, res) => {
     // 2c. Team Members API (/api/team-members)
     // -------------------------------------------------------------------------
     if (pathname === "/api/team-members" && req.method === "GET") {
+      if (!(await getCallerMember(req))) {
+        sendJson(res, 401, { success: false, error: "Sign in to view the team." });
+        return;
+      }
       try {
         const sbRes = await fetchSupabase("/team_members?order=created_at.desc");
         const rows = await sbRes.json();
@@ -398,6 +421,15 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === "/api/team-members" && req.method === "POST") {
+      const caller = await getCallerMember(req);
+      if (!caller) {
+        sendJson(res, 401, { success: false, error: "Sign in required." });
+        return;
+      }
+      if (caller.role !== "Admin") {
+        sendJson(res, 403, { success: false, error: "Only admins can change the team." });
+        return;
+      }
       const body = await parseJsonBody(req).catch(() => ({}));
       const normEmail = (body.email || "").trim().toLowerCase();
       if (!normEmail || !normEmail.includes("@")) {
@@ -428,6 +460,15 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === "/api/team-members" && req.method === "DELETE") {
+      const caller = await getCallerMember(req);
+      if (!caller) {
+        sendJson(res, 401, { success: false, error: "Sign in required." });
+        return;
+      }
+      if (caller.role !== "Admin") {
+        sendJson(res, 403, { success: false, error: "Only admins can change the team." });
+        return;
+      }
       const body = await parseJsonBody(req).catch(() => ({}));
       const email = (body.email || urlObj.searchParams.get("email") || "").trim().toLowerCase();
       if (!email) {
@@ -501,7 +542,7 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 503, { error: "FUNDS_TRACKER_API_KEY is not configured on this server." });
         return;
       }
-      if (!verifyAuth(req, urlObj, { strict: true })) {
+      if (!verifyAuth(req, urlObj)) {
         sendJson(res, 401, { error: "Unauthorized: Invalid or missing API key." });
         return;
       }

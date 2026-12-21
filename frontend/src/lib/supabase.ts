@@ -591,12 +591,19 @@ export function isEmailAuthorized(
   };
 }
 
+// Sends the signed-in user's Supabase token so the server can check their role.
+async function teamAuthHeaders(): Promise<Record<string, string>> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 export async function getTeamMembers(): Promise<TeamMember[]> {
   const members: TeamMember[] = [];
 
   // 1. Try server API (/api/team-members) first: works reliably regardless of browser RLS policies
   try {
-    const apiRes = await fetch("/api/team-members");
+    const apiRes = await fetch("/api/team-members", { headers: await teamAuthHeaders() });
     if (apiRes.ok) {
       const json = await apiRes.json();
       if (json.success && Array.isArray(json.data) && json.data.length > 0) {
@@ -712,7 +719,7 @@ export async function saveTeamMember(member: {
   try {
     await fetch("/api/team-members", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(await teamAuthHeaders()) },
       body: JSON.stringify({
         id: record.id,
         name: record.name,
@@ -781,7 +788,7 @@ export async function deleteTeamMember(id: string, email: string): Promise<void>
   try {
     await fetch("/api/team-members", {
       method: "DELETE",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(await teamAuthHeaders()) },
       body: JSON.stringify({ id, email }),
     });
   } catch {}
